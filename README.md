@@ -74,4 +74,12 @@ Las pruebas están hechas con Bruno y están en la carpeta `bruno/`. Con el serv
 npm run test:api
 ```
 
-Las pruebas usan el administrador de `bruno/environments/local.bru`. Tiene que ser el mismo que está en `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`, y haber corrido `npm run seed` antes.
+Las pruebas leen `ADMIN_EMAIL` y `ADMIN_PASSWORD` del mismo `.env`, así que no hay que copiar las credenciales a otro lado. Solo hay que haber corrido `npm run seed` antes.
+
+## Datos corregidos por la migración
+
+Cuando se actualiza una base que ya tenía datos, la migración arregla los valores que no son válidos (por ejemplo un tipo de espacio `"sala"` pasa a `private_room`) y cancela las reservas que chocaban con otra. Todo lo que cambió queda guardado en la tabla `MigrationLog` para que el equipo pueda revisar y contactar a los clientes afectados:
+
+```sql
+SELECT * FROM "MigrationLog" ORDER BY id;
+```
