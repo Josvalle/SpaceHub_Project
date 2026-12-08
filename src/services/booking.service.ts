@@ -61,16 +61,21 @@ export const createBooking = async (user: AuthUser, data: CreateBookingBody) => 
       throw new AppError(409, 'The space is not available at that time')
     }
 
-    return tx.booking.create({
-      data: {
-        userId: user.userId,
-        spaceId: space.id,
-        startTime: data.startTime,
-        endTime: data.endTime,
-        status: 'confirmed',
-        totalPrice: calculateTotalPrice(space.pricePerHour, data.startTime, data.endTime)
-      }
-    })
+    const totalPrice = calculateTotalPrice(space.pricePerHour, data.startTime, data.endTime)
+    const [created] = await tx.$queryRaw<{ id: number }[]>`
+      INSERT INTO "Booking" ("userId", "spaceId", "startTime", "endTime", "status", "totalPrice", "updatedAt")
+      VALUES (
+        ${user.userId},
+        ${space.id},
+        ${data.startTime.toISOString()}::timestamp,
+        ${data.endTime.toISOString()}::timestamp,
+        'confirmed',
+        ${totalPrice}::decimal,
+        now()
+      )
+      RETURNING "id"
+    `
+    return tx.booking.findUniqueOrThrow({ where: { id: created.id } })
   })
 
   notifyAvailabilityChange()

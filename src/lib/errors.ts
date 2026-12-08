@@ -18,5 +18,5 @@ export const isNotFoundError = (error: unknown): error is Prisma.PrismaClientKno
 }
 
 export const isOverlapError = (error: unknown) => {
-  return error instanceof Prisma.PrismaClientUnknownRequestError && error.message.includes('23P01')
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2010' && error.meta?.code === '23P01'
 }

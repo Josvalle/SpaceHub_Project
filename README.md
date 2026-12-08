@@ -4,6 +4,8 @@ API para manejar los espacios, reservas y membresías de SpaceHub Coworking. Est
 
 ## Cómo instalarlo
 
+Se necesita Node.js 20.6 o más nuevo (las pruebas usan `node --env-file`) y PostgreSQL.
+
 1. Instalar las dependencias:
 
 ```bash
@@ -82,4 +84,10 @@ Cuando se actualiza una base que ya tenía datos, la migración arregla los valo
 
 ```sql
 SELECT * FROM "MigrationLog" ORDER BY id;
+```
+
+Los precios que no son número, son negativos o no coinciden con `pricePerHour` × duración se recalculan. Los valores que no se pudieron reconocer quedan con el motivo `unknown value, default assigned: review manually`, esos hay que revisarlos a mano:
+
+```sql
+SELECT * FROM "MigrationLog" WHERE reason LIKE 'unknown value%';
 ```
